@@ -1,0 +1,28 @@
+[
+  {
+    "Author": "Radvo",
+    "Name": "Ctrl+Click Try On",
+    "InternalName": "CtrlClickTryOn",
+    "AssemblyVersion": "1.0.0.0",
+    "Description": "Hold Ctrl and left-click a piece of equipment, or an item link in chat, to open it in the Try On window. Ctrl+Click it there to remove it.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/Radvo/CtrlClickTryOn",
+    "Tags": [
+      "fitting room",
+      "try on",
+      "glamour",
+      "gear"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Ctrl+Click gear to try it on.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/Radvo/CtrlClickTryOn/releases/download/v1.0.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/Radvo/CtrlClickTryOn/releases/download/v1.0.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/Radvo/CtrlClickTryOn/releases/download/v1.0.0.0/latest.zip",
+    "LastUpdate": 1798583110
+  }
+]
