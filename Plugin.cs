@@ -13,6 +13,7 @@ public sealed class Plugin : IDalamudPlugin {
     private readonly WindowSystem windowSystem = new("MouseShortcuts");
     private readonly ConfigWindow configWindow;
     private readonly TryOn? tryOn;
+    private readonly InputHandler? inputHandler;
     private readonly ItemMenu? itemMenu;
 
     public Plugin(IDalamudPluginInterface pluginInterface) {
@@ -30,7 +31,8 @@ public sealed class Plugin : IDalamudPlugin {
 
         try {
             tryOn = new TryOn(config);
-            itemMenu = new ItemMenu(config);
+            inputHandler = new InputHandler(config, tryOn);
+            itemMenu = new ItemMenu(config, inputHandler);
         } catch {
             Dispose();
             throw;
@@ -50,6 +52,7 @@ public sealed class Plugin : IDalamudPlugin {
         windowSystem.RemoveAllWindows();
 
         itemMenu?.Dispose();
+        inputHandler?.Dispose();
         tryOn?.Dispose();
     }
 

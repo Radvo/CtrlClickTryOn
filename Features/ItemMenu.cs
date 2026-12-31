@@ -14,6 +14,7 @@ namespace MouseShortcuts.Features;
 internal sealed unsafe class ItemMenu : IDisposable {
 
     private readonly Configuration config;
+    private readonly InputHandler input;
     private readonly string[] splitTexts;
     private readonly string[] vendorSellTexts;
     private readonly string[] retainerSellTexts;
@@ -21,8 +22,9 @@ internal sealed unsafe class ItemMenu : IDisposable {
     private readonly string[] discardTexts;
     private readonly Hook<AgentInventoryContext.Delegates.OpenForItemSlot> openForItemSlotHook;
 
-    public ItemMenu(Configuration config) {
+    public ItemMenu(Configuration config, InputHandler input) {
         this.config = config;
+        this.input = input;
 
         splitTexts = GetTexts(92);
         vendorSellTexts = GetTexts(93);
@@ -40,9 +42,8 @@ internal sealed unsafe class ItemMenu : IDisposable {
         openForItemSlotHook.Original(agent, inventoryType, slot, a4, addonId);
 
         try {
-            if (!IsRightClick()) return;
-
-            switch (config.FindHeldShortcut(VirtualKey.RBUTTON)?.Action) {
+            var action = input.SwappedAction ?? (IsRightClick() ? config.FindHeldShortcut(VirtualKey.RBUTTON)?.Action : null);
+            switch (action) {
                 case ShortcutAction.Sell when inventoryType is not (InventoryType.EquippedItems or InventoryType.RetainerEquippedItems):
                     if (TrySelect(agent, IsShopOpen() ? vendorSellTexts : retainerSellTexts)) agent->AgentInterface.Hide();
                     break;

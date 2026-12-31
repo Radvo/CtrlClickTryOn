@@ -91,7 +91,7 @@ internal sealed class ConfigWindow : Window {
         foreach (var action in Enum.GetValues<ShortcutAction>()) {
             if (!ImGui.Selectable(GetName(action), shortcut.Action == action)) continue;
             shortcut.Action = action;
-            if (action != ShortcutAction.TryOn) shortcut.Button = VirtualKey.RBUTTON;
+            if (action != ShortcutAction.TryOn && !Keys.IsMouseButton(shortcut.Button)) shortcut.Button = VirtualKey.RBUTTON;
             changed = true;
         }
 
@@ -125,7 +125,6 @@ internal sealed class ConfigWindow : Window {
         var tryOn = shortcut.Action == ShortcutAction.TryOn;
         var changed = false;
         foreach (var button in MouseButtons) {
-            if (!tryOn && button != VirtualKey.RBUTTON) continue;
             if (!ImGui.Selectable(GetName(button), shortcut.Button == button)) continue;
             shortcut.Button = button;
             changed = true;
