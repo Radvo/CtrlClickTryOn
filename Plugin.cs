@@ -20,6 +20,7 @@ public sealed class Plugin : IDalamudPlugin {
         pluginInterface.Create<Service>();
 
         var config = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        config.AddDefaultShortcuts();
         configWindow = new ConfigWindow(pluginInterface, config);
         windowSystem.AddWindow(configWindow);
 

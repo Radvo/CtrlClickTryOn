@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Dalamud.Game.ClientState.Keys;
 using Dalamud.Hooking;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -16,6 +18,14 @@ namespace MouseShortcuts.Features;
 internal sealed unsafe class TryOn : IDisposable {
     private const ulong RemoveEventKind = 3;
 
+    private static readonly (VirtualKey Key, MouseButtonFlags Button)[] MouseButtons = [
+        (VirtualKey.LBUTTON, MouseButtonFlags.LBUTTON),
+        (VirtualKey.RBUTTON, MouseButtonFlags.RBUTTON),
+        (VirtualKey.MBUTTON, MouseButtonFlags.MBUTTON),
+        (VirtualKey.XBUTTON1, MouseButtonFlags.XBUTTON1),
+        (VirtualKey.XBUTTON2, MouseButtonFlags.XBUTTON2),
+    ];
+
     private readonly record struct TryOnRequest(uint ItemId, uint GlamourId = 0, byte Stain0 = 0, byte Stain1 = 0, bool HasCrest = false);
 
     private readonly Hook<AtkModule.Delegates.HandleInput>? handleInputHook;
@@ -25,7 +35,9 @@ internal sealed unsafe class TryOn : IDisposable {
     private readonly Configuration config;
 
     private TryOnRequest hoveredItem;
-    private bool blockingClick;
+    private readonly HashSet<VirtualKey> pressedKeys = [];
+    private readonly HashSet<VirtualKey> consumedKeys = [];
+    private MouseButtonFlags blockedButtons;
 
     public TryOn(Configuration config) {
         this.config = config;
@@ -51,19 +63,22 @@ internal sealed unsafe class TryOn : IDisposable {
     }
 
     private byte HandleInputDetour(AtkModule* atkModule, UIInputData* inputData, bool isPadMouseModeEnabled) {
-        var blockClick = false;
+        var buttons = MouseButtonFlags.None;
         try {
-            blockClick = UpdateClickBlocking(inputData);
+            if (inputData != null) {
+                ConsumeKeys(atkModule, inputData);
+                buttons = UpdateBlockedButtons(inputData);
+            }
         } catch (Exception ex) {
-            blockingClick = false;
+            blockedButtons = MouseButtonFlags.None;
             Service.Log.Error(ex, "Error in HandleInputDetour");
         }
 
-        if (!blockClick) return handleInputHook!.Original(atkModule, inputData, isPadMouseModeEnabled);
+        if (buttons == MouseButtonFlags.None) return handleInputHook!.Original(atkModule, inputData, isPadMouseModeEnabled);
 
         var original = inputData->CursorInputs;
-        ClearLeftButton(ref inputData->CursorInputs);
-        ClearLeftButton(ref inputData->UIFilteredCursorInputs);
+        ClearButtons(ref inputData->CursorInputs, buttons);
+        ClearButtons(ref inputData->UIFilteredCursorInputs, buttons);
 
         var retVal = handleInputHook!.Original(atkModule, inputData, isPadMouseModeEnabled);
 
@@ -74,19 +89,36 @@ internal sealed unsafe class TryOn : IDisposable {
         return retVal;
     }
 
-    private bool UpdateClickBlocking(UIInputData* inputData) {
-        if (inputData == null) return false;
+    private MouseButtonFlags UpdateBlockedButtons(UIInputData* inputData) {
+        foreach (var (key, button) in MouseButtons) {
+            if (!inputData->CursorInputs.MouseButtonPressedFlags.HasFlag(button)) continue;
 
-        if (inputData->CursorInputs.MouseButtonPressedFlags.HasFlag(MouseButtonFlags.LBUTTON)) {
-            blockingClick = config.TryOn && Modifiers.IsOnlyCtrlHeld && TryHandleItemClick();
-            return blockingClick;
+            blockedButtons &= ~button;
+            if (IsTryOnShortcutHeld(key) && TryHandleItemClick()) blockedButtons |= button;
         }
 
-        if (!blockingClick) return false;
-
-        blockingClick = inputData->CursorInputs.MouseButtonHeldFlags.HasFlag(MouseButtonFlags.LBUTTON);
-        return true;
+        var buttons = blockedButtons;
+        blockedButtons &= inputData->CursorInputs.MouseButtonHeldFlags;
+        return buttons;
     }
+
+    private void ConsumeKeys(AtkModule* atkModule, UIInputData* inputData) {
+        foreach (var shortcut in config.Shortcuts!) {
+            var key = shortcut.Button;
+            if (Keys.IsMouseButton(key)) continue;
+
+            if (!Keys.IsDown(key)) {
+                pressedKeys.Remove(key);
+                consumedKeys.Remove(key);
+                continue;
+            }
+
+            if (pressedKeys.Add(key) && !atkModule->IsTextInputActive() && IsTryOnShortcutHeld(key) && TryHandleItemClick()) consumedKeys.Add(key);
+            if (consumedKeys.Contains(key)) inputData->KeyboardInputs.KeyState[(int)key] = default;
+        }
+    }
+
+    private bool IsTryOnShortcutHeld(VirtualKey button) => config.FindHeldShortcut(button)?.Action == ShortcutAction.TryOn;
 
     private bool TryHandleItemClick() {
         var hoveredId = Service.GameGui.HoveredItem;
@@ -129,7 +161,7 @@ internal sealed unsafe class TryOn : IDisposable {
 
     private void LinkClickDetour(LogViewer* logViewer, LinkData* linkData) {
         try {
-            if (linkData != null && config.TryOn && linkData->LinkType == (byte)LinkMacroPayloadType.Item && Modifiers.IsOnlyCtrlHeld) {
+            if (linkData != null && linkData->LinkType == (byte)LinkMacroPayloadType.Item && IsTryOnShortcutHeld(VirtualKey.LBUTTON)) {
                 if (TryTryOn(new TryOnRequest(ItemUtil.GetBaseId(linkData->UIntValue1).ItemId))) return;
             }
         } catch (Exception ex) {
@@ -194,10 +226,10 @@ internal sealed unsafe class TryOn : IDisposable {
         return item.EquipSlotCategory is { RowId: not 0, ValueNullable: { Waist: 0, SoulCrystal: 0 } };
     }
 
-    private static void ClearLeftButton(ref CursorInputData cursor) {
-        cursor.MouseButtonHeldFlags &= ~MouseButtonFlags.LBUTTON;
-        cursor.MouseButtonPressedFlags &= ~MouseButtonFlags.LBUTTON;
-        cursor.MouseButtonReleasedFlags &= ~MouseButtonFlags.LBUTTON;
-        cursor.MouseButtonHeldThrottledFlags &= ~MouseButtonFlags.LBUTTON;
+    private static void ClearButtons(ref CursorInputData cursor, MouseButtonFlags buttons) {
+        cursor.MouseButtonHeldFlags &= ~buttons;
+        cursor.MouseButtonPressedFlags &= ~buttons;
+        cursor.MouseButtonReleasedFlags &= ~buttons;
+        cursor.MouseButtonHeldThrottledFlags &= ~buttons;
     }
 }

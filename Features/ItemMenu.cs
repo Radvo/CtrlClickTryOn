@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Dalamud.Game.ClientState.Keys;
 using Dalamud.Hooking;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
@@ -10,23 +12,21 @@ using Lumina.Excel.Sheets;
 namespace MouseShortcuts.Features;
 
 internal sealed unsafe class ItemMenu : IDisposable {
-    private const uint SplitTextId = 92;
-    private const uint SellTextId = 93;
-    private const uint RetainerSellTextId = 5480;
 
     private readonly Configuration config;
-    private readonly string splitText;
-    private readonly string sellText;
-    private readonly string retainerSellText;
+    private readonly string[] splitTexts;
+    private readonly string[] sellTexts;
+    private readonly string[] storeTexts;
+    private readonly string[] discardTexts;
     private readonly Hook<AgentInventoryContext.Delegates.OpenForItemSlot> openForItemSlotHook;
 
     public ItemMenu(Configuration config) {
         this.config = config;
 
-        var addonSheet = Service.Data.GetExcelSheet<Addon>();
-        splitText = addonSheet.GetRow(SplitTextId).Text.ExtractText();
-        sellText = addonSheet.GetRow(SellTextId).Text.ExtractText();
-        retainerSellText = addonSheet.GetRow(RetainerSellTextId).Text.ExtractText();
+        splitTexts = GetTexts(92);
+        sellTexts = GetTexts(93, 5480);
+        storeTexts = GetTexts(97, 98, 881, 887);
+        discardTexts = GetTexts(91);
 
         openForItemSlotHook = Service.Interop.HookFromAddress<AgentInventoryContext.Delegates.OpenForItemSlot>(AgentInventoryContext.Addresses.OpenForItemSlot.Value, OpenForItemSlotDetour);
         openForItemSlotHook.Enable();
@@ -40,15 +40,28 @@ internal sealed unsafe class ItemMenu : IDisposable {
         try {
             if (!IsRightClick()) return;
 
-            if (config.QuickSell && Modifiers.IsOnlyCtrlHeld) {
-                if (inventoryType is InventoryType.EquippedItems or InventoryType.RetainerEquippedItems) return;
-                if (TrySelect(agent, sellText, retainerSellText)) agent->AgentInterface.Hide();
-            } else if (config.Split && Modifiers.IsOnlyShiftHeld) {
-                TrySelect(agent, splitText);
+            switch (config.FindHeldShortcut(VirtualKey.RBUTTON)?.Action) {
+                case ShortcutAction.Sell when inventoryType is not (InventoryType.EquippedItems or InventoryType.RetainerEquippedItems):
+                    if (TrySelect(agent, sellTexts)) agent->AgentInterface.Hide();
+                    break;
+                case ShortcutAction.Split:
+                    TrySelect(agent, splitTexts);
+                    break;
+                case ShortcutAction.Store:
+                    TrySelect(agent, storeTexts);
+                    break;
+                case ShortcutAction.Discard when inventoryType is not (InventoryType.EquippedItems or InventoryType.RetainerEquippedItems):
+                    TrySelect(agent, discardTexts);
+                    break;
             }
         } catch (Exception ex) {
             Service.Log.Error(ex, "Error in OpenForItemSlotDetour");
         }
+    }
+
+    private static string[] GetTexts(params uint[] rowIds) {
+        var sheet = Service.Data.GetExcelSheet<Addon>();
+        return rowIds.Select(rowId => sheet.GetRow(rowId).Text.ExtractText()).ToArray();
     }
 
     private static bool IsRightClick() {
