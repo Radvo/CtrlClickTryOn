@@ -1,8 +1,0 @@
-{
-  "Name": "Ctrl+Click Try On",
-  "Author": "Radvo",
-  "RepoUrl": "https://github.com/Radvo/CtrlClickTryOn",
-  "Punchline": "Ctrl+Click gear to try it on.",
-  "Description": "Hold Ctrl and left-click a piece of equipment, or an item link in chat, to open it in the Try On window. Ctrl+Click it there to remove it.",
-  "Tags": ["fitting room", "try on", "glamour", "gear"]
-}

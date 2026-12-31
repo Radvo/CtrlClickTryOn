@@ -1,0 +1,8 @@
+{
+  "Name": "Mouse Shortcuts",
+  "Author": "Radvo",
+  "RepoUrl": "https://github.com/Radvo/MouseShortcuts",
+  "Punchline": "Try on, sell and split items with the mouse.",
+  "Description": "Ctrl+Left-click a piece of equipment or an item link to try it on. Ctrl+Right-click an item to sell it when selling is an option. Shift+Right-click a stack to split it. Each shortcut can be turned on or off in the settings.",
+  "Tags": ["fitting room", "try on", "glamour", "sell", "vendor", "retainer"]
+}

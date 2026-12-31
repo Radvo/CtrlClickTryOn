@@ -1,9 +1,10 @@
 using Dalamud.IoC;
 using Dalamud.Plugin.Services;
 
-namespace CtrlClickTryOn;
+namespace MouseShortcuts;
 
 public class Service {
+    [PluginService] public static ICommandManager Commands { get; private set; } = null!;
     [PluginService] public static IDataManager Data { get; private set; } = null!;
     [PluginService] public static IFramework Framework { get; private set; } = null!;
     [PluginService] public static IGameGui GameGui { get; private set; } = null!;
