@@ -15,7 +15,8 @@ internal sealed unsafe class ItemMenu : IDisposable {
 
     private readonly Configuration config;
     private readonly string[] splitTexts;
-    private readonly string[] sellTexts;
+    private readonly string[] vendorSellTexts;
+    private readonly string[] retainerSellTexts;
     private readonly string[] storeTexts;
     private readonly string[] discardTexts;
     private readonly Hook<AgentInventoryContext.Delegates.OpenForItemSlot> openForItemSlotHook;
@@ -24,7 +25,8 @@ internal sealed unsafe class ItemMenu : IDisposable {
         this.config = config;
 
         splitTexts = GetTexts(92);
-        sellTexts = GetTexts(93, 5480);
+        vendorSellTexts = GetTexts(93);
+        retainerSellTexts = GetTexts(5480);
         storeTexts = GetTexts(97, 98, 881, 887);
         discardTexts = GetTexts(91);
 
@@ -42,7 +44,7 @@ internal sealed unsafe class ItemMenu : IDisposable {
 
             switch (config.FindHeldShortcut(VirtualKey.RBUTTON)?.Action) {
                 case ShortcutAction.Sell when inventoryType is not (InventoryType.EquippedItems or InventoryType.RetainerEquippedItems):
-                    if (TrySelect(agent, sellTexts)) agent->AgentInterface.Hide();
+                    if (TrySelect(agent, IsShopOpen() ? vendorSellTexts : retainerSellTexts)) agent->AgentInterface.Hide();
                     break;
                 case ShortcutAction.Split:
                     TrySelect(agent, splitTexts);
@@ -59,6 +61,11 @@ internal sealed unsafe class ItemMenu : IDisposable {
         }
     }
 
+    private static bool IsShopOpen() {
+        var shop = AtkStage.Instance()->RaptureAtkUnitManager->GetAddonByName("Shop");
+        return shop != null && shop->IsVisible;
+    }
+
     private static string[] GetTexts(params uint[] rowIds) {
         var sheet = Service.Data.GetExcelSheet<Addon>();
         return rowIds.Select(rowId => sheet.GetRow(rowId).Text.ExtractText()).ToArray();
@@ -72,7 +79,7 @@ internal sealed unsafe class ItemMenu : IDisposable {
         return buttons.HasFlag(MouseButtonFlags.RBUTTON);
     }
 
-    private static bool TrySelect(AgentInventoryContext* agent, params ReadOnlySpan<string> labels) {
+    private static bool TrySelect(AgentInventoryContext* agent, ReadOnlySpan<string> labels) {
         var menuId = agent->AgentInterface.GetAddonId();
         if (menuId is 0 or > ushort.MaxValue) return false;
 

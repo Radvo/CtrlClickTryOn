@@ -14,7 +14,7 @@ using Dalamud.Plugin;
 namespace MouseShortcuts.Windows;
 
 internal sealed class ConfigWindow : Window {
-    private const int KeyStateCount = 159;
+    private const int FirstUnsupportedKey = 128;
 
     private static readonly ModifierKeys[] ModifierChoices = [
         ModifierKeys.Ctrl,
@@ -175,7 +175,7 @@ internal sealed class ConfigWindow : Window {
     }
 
     private static bool IsBindable(VirtualKey key) =>
-        (int)key is > 0 and < KeyStateCount
+        (int)key is > 0 and < FirstUnsupportedKey and not (>= 21 and <= 31)
         && !Keys.IsMouseButton(key)
         && key is not (VirtualKey.CONTROL or VirtualKey.SHIFT or VirtualKey.MENU or VirtualKey.LCONTROL or VirtualKey.RCONTROL
             or VirtualKey.LSHIFT or VirtualKey.RSHIFT or VirtualKey.LMENU or VirtualKey.RMENU or VirtualKey.LWIN or VirtualKey.RWIN or VirtualKey.ESCAPE);

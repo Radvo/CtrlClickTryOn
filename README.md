@@ -13,7 +13,8 @@ Mouse shortcuts for items. Open the settings with `/mouseshortcuts` or `/ms`, pr
 - A modifier is required: Ctrl, Shift, Alt, a combination of them, or a custom key you hold.
 - Shortcuts with the same input are shown in red and stay off until changed.
 - Chat item links can only be tried on with a left click.
-- Right click shortcuts only pick entries the game's menu already offers. Sales are immediate, and equipped items are never sold or discarded.
+- Punctuation keys, Num Lock, Scroll Lock, F17 to F24 and Japanese input keys can't be bound.
+- Right click shortcuts only pick entries the game's menu already offers. Sales usually happen without a prompt. Any confirmation the game does show is left for you to answer, and equipped items are never sold or discarded.
 - Plugins that answer confirmation boxes for you will also answer the discard one.
 - Defaults are **Ctrl + Left Click** to try on and **Shift + Right Click** to split.
 
@@ -35,3 +36,9 @@ dotnet build -c Release
 ```
 
 Needs the .NET 10 SDK, and Dalamud installed through XIVLauncher.
+
+## Credits and licence
+
+The selling shortcut was inspired by **Quick Sell Items at Vendors** from [SimpleTweaks](https://github.com/Caraxi/SimpleTweaksPlugin) by Caraxi, and works in a closely similar way.
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE).

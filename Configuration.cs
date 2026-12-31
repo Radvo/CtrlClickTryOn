@@ -9,14 +9,14 @@ public class Configuration : IPluginConfiguration {
     public int Version { get; set; } = 1;
 
     public List<Shortcut>? Shortcuts;
-    public bool QuickSell;
 
     public void AddDefaultShortcuts() {
         if (Shortcuts != null) return;
 
-        Shortcuts = [new Shortcut()];
-        if (QuickSell) Shortcuts.Add(new Shortcut { Action = ShortcutAction.Sell, Button = VirtualKey.RBUTTON });
-        Shortcuts.Add(new Shortcut { Action = ShortcutAction.Split, Modifiers = ModifierKeys.Shift, Button = VirtualKey.RBUTTON });
+        Shortcuts = [
+            new Shortcut(),
+            new Shortcut { Action = ShortcutAction.Split, Modifiers = ModifierKeys.Shift, Button = VirtualKey.RBUTTON },
+        ];
     }
 
     public bool IsConflicting(Shortcut shortcut) =>
