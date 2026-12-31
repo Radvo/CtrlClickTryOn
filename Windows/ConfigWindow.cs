@@ -91,7 +91,6 @@ internal sealed class ConfigWindow : Window {
         foreach (var action in Enum.GetValues<ShortcutAction>()) {
             if (!ImGui.Selectable(GetName(action), shortcut.Action == action)) continue;
             shortcut.Action = action;
-            if (action != ShortcutAction.TryOn && !Keys.IsMouseButton(shortcut.Button)) shortcut.Button = VirtualKey.RBUTTON;
             changed = true;
         }
 
@@ -122,7 +121,6 @@ internal sealed class ConfigWindow : Window {
         if (!combo) return false;
 
         using var color = ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudWhite);
-        var tryOn = shortcut.Action == ShortcutAction.TryOn;
         var changed = false;
         foreach (var button in MouseButtons) {
             if (!ImGui.Selectable(GetName(button), shortcut.Button == button)) continue;
@@ -130,7 +128,7 @@ internal sealed class ConfigWindow : Window {
             changed = true;
         }
 
-        if (tryOn && ImGui.Selectable("Keyboard key...", !Keys.IsMouseButton(shortcut.Button))) StartKeyCapture(shortcut, false);
+        if (ImGui.Selectable("Keyboard key...", !Keys.IsMouseButton(shortcut.Button))) StartKeyCapture(shortcut, false);
         return changed;
     }
 

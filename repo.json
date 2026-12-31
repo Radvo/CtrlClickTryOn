@@ -3,7 +3,7 @@
     "Author": "Radvo",
     "Name": "Mouse Shortcuts",
     "InternalName": "MouseShortcuts",
-    "AssemblyVersion": "1.1.0.0",
+    "AssemblyVersion": "1.2.0.0",
     "Description": "Choose your own shortcuts for trying on, selling, splitting, storing and discarding items.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Radvo/RadvoQoL",
@@ -24,11 +24,12 @@
     "LoadSync": false,
     "CanUnloadAsync": false,
     "LoadPriority": 0,
+    "IconUrl": "https://raw.githubusercontent.com/Radvo/RadvoQoL/main/images/icon.png",
     "Punchline": "Your own mouse shortcuts for items.",
     "AcceptsFeedback": true,
-    "DownloadLinkInstall": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.1.0.0/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.1.0.0/latest.zip",
-    "DownloadLinkTesting": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.1.0.0/latest.zip",
-    "LastUpdate": 1798708970
+    "DownloadLinkInstall": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.2.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.2.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/Radvo/RadvoQoL/releases/download/MouseShortcuts-v1.2.0.0/latest.zip",
+    "LastUpdate": 1798709623
   }
 ]

@@ -1,28 +1,23 @@
 # Mouse Shortcuts
 
-Mouse shortcuts for items. Open the settings with `/mouseshortcuts` or `/ms`, press **+**, and choose a function, a modifier and a button.
+Mouse shortcuts for items. Open the settings with `/mouseshortcuts` or `/ms`, press **+**, and choose a function, a modifier and a button or key. Then hover an item and press the shortcut, such as **Ctrl + Left Click** or **Ctrl + A**.
 
-| Function | Button | What it does |
-|---|---|---|
-| Try On | Any mouse button or a keyboard key | Tries on the item under the cursor, or removes it inside the Try On window |
-| Sell | Any mouse button | Picks **Sell** at a vendor, or **Have Retainer Sell Items** |
-| Split | Any mouse button | Opens the **Split** window |
-| Store / Retrieve | Any mouse button | Moves a stack to or from a retainer or the saddlebag |
-| Discard | Any mouse button | Picks **Discard** |
+The functions are Try On, Sell, Split, Store / Retrieve and Discard.
 
 Mouse buttons are left, right, middle, Mouse 4 and Mouse 5. By default, **Ctrl + Left Click** tries on and **Shift + Right Click** splits. Everything else is off until you add it.
 
 ### Shortcuts
 
-- A modifier is required: Ctrl, Shift, Alt, a combination of them, or a custom key you hold.
+- Every shortcut needs a modifier: Ctrl, Shift, Alt or a combination of them. You can also use another key as the modifier.
 - Two shortcuts with the same input are shown in red, and stay off until you change one.
 - Punctuation keys, Num Lock, Scroll Lock, F17 to F24 and Japanese input keys can't be bound.
 - Chat item links can only be tried on with a left click.
 
 ### How it works
 
+- Try On also removes items inside the Try On window.
 - Sell, Split, Store / Retrieve and Discard only pick entries from the game's own item menu. If an entry isn't there or is greyed out, nothing is picked and the menu stays open.
-- When one of these is on a button other than right click, the game receives your click over an item as a right click, so that its menu opens.
+- When one of these is on a key, or a button other than right click, the game receives your press over an item as a right click, so that its menu opens.
 
 ### Take care
 
