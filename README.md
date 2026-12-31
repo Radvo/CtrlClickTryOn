@@ -2,14 +2,14 @@
 
 Mouse shortcuts for items. Open the settings with `/mouseshortcuts` or `/ms`, press **+**, and choose a function, a modifier and a button or key. Then hover an item and press the shortcut, such as **Ctrl + Left Click** or **Ctrl + A**.
 
-The functions are Try On, Sell, Split, Store / Retrieve and Discard.
+Current supported functions are Try On, Sell, Split, Store / Retrieve (Retainer, Saddlebag) and Discard.
 
-Mouse buttons are left, right, middle, Mouse 4 and Mouse 5. By default, **Ctrl + Left Click** tries on and **Shift + Right Click** splits. Everything else is off until you add it.
+By default, **Ctrl + Left Click** tries on and **Shift + Right Click** splits. Everything else is off until you add it.
 
 ### Shortcuts
 
 - Every shortcut needs a modifier: Ctrl, Shift, Alt or a combination of them. You can also use another key as the modifier.
-- Two shortcuts with the same input are shown in red, and stay off until you change one.
+- Two shortcuts with the same input show a conflict and stay off until you change one.
 - Punctuation keys, Num Lock, Scroll Lock, F17 to F24 and Japanese input keys can't be bound.
 - Chat item links can only be tried on with a left click.
 
