@@ -9,6 +9,7 @@ public enum ShortcutAction {
     Split,
     Store,
     Discard,
+    Use,
 }
 
 [Flags]

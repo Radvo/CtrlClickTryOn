@@ -20,6 +20,7 @@ internal sealed unsafe class ItemMenu : IDisposable {
     private readonly string[] retainerSellTexts;
     private readonly string[] storeTexts;
     private readonly string[] discardTexts;
+    private readonly string[] useTexts;
     private readonly Hook<AgentInventoryContext.Delegates.OpenForItemSlot> openForItemSlotHook;
 
     public ItemMenu(Configuration config, InputHandler input) {
@@ -31,6 +32,7 @@ internal sealed unsafe class ItemMenu : IDisposable {
         retainerSellTexts = GetTexts(5480);
         storeTexts = GetTexts(97, 98, 881, 887);
         discardTexts = GetTexts(91);
+        useTexts = GetTexts(90);
 
         openForItemSlotHook = Service.Interop.HookFromAddress<AgentInventoryContext.Delegates.OpenForItemSlot>(AgentInventoryContext.Addresses.OpenForItemSlot.Value, OpenForItemSlotDetour);
         openForItemSlotHook.Enable();
@@ -55,6 +57,9 @@ internal sealed unsafe class ItemMenu : IDisposable {
                     break;
                 case ShortcutAction.Discard when inventoryType is not (InventoryType.EquippedItems or InventoryType.RetainerEquippedItems):
                     TrySelect(agent, discardTexts);
+                    break;
+                case ShortcutAction.Use:
+                    TrySelect(agent, useTexts);
                     break;
             }
         } catch (Exception ex) {

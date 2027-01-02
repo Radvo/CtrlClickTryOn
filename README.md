@@ -2,7 +2,7 @@
 
 Mouse shortcuts for items. Open the settings with `/mouseshortcuts` or `/ms`, press **+**, and choose a function, a modifier and a button or key. Then hover an item and press the shortcut, such as **Ctrl + Left Click** or **Ctrl + A**.
 
-Current supported functions are Try On, Sell, Split, Store / Retrieve (Retainer, Saddlebag) and Discard.
+Current supported functions are Try On, Sell, Split, Store / Retrieve (Retainer, Saddlebag), Discard and Use.
 
 By default, **Ctrl + Left Click** tries on and **Shift + Right Click** splits. Everything else is off until you add it.
 
@@ -16,13 +16,14 @@ By default, **Ctrl + Left Click** tries on and **Shift + Right Click** splits. E
 ### How it works
 
 - Try On also removes items inside the Try On window.
-- Sell, Split, Store / Retrieve and Discard only pick entries from the game's own item menu. If an entry isn't there or is greyed out, nothing is picked and the menu stays open.
+- Sell, Split, Store / Retrieve, Discard and Use only pick entries from the game's own item menu. If an entry isn't there or is greyed out, nothing is picked and the menu stays open.
 - When one of these is on a key, or a button other than right click, the game receives your press over an item as a right click, so that its menu opens.
 
 ### Take care
 
 - Sales usually happen without a confirmation. Any prompt the game does show is left for you to answer.
 - Equipped items are never sold or discarded.
+- Use can consume an item straight away.
 - If another plugin answers confirmation boxes for you, it will answer the discard one too.
 
 ## Install
